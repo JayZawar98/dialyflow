@@ -1,0 +1,405 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model admin_users {
+  admin_id         Int      @id @default(autoincrement())
+  centre_id        Int?
+  name             String   @db.VarChar(200)
+  email            String   @unique @db.VarChar(150)
+  mobile           String?  @db.VarChar(20)
+  password_hash    String
+  role             String?  @db.VarChar(30)
+  is_active        Boolean? @default(true)
+  last_update_user Int
+  last_update_dt   DateTime @db.Timestamp(6)
+}
+
+model centre_facilities {
+  facility_id           Int      @id @default(autoincrement())
+  centre_id             Int?
+  total_chairs          Int?
+  hep_b_unit            Boolean?
+  hep_c_unit            Boolean?
+  isolation_room        Boolean?
+  icu_dialysis          Boolean?
+  parking_available     Boolean?
+  wheelchair_accessible Boolean?
+  washroom_available    Boolean?
+  emergency_support     Boolean?
+  last_update_user      Int
+  last_update_dt        DateTime @db.Timestamp(6)
+  centres               centres? @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model centre_machines {
+  machine_id              Int      @id @default(autoincrement())
+  centre_id               Int?
+  machine_brand           String?  @db.VarChar(100)
+  model                   String?  @db.VarChar(100)
+  machine_count           Int?
+  max_bfr                 Int?
+  max_dfr                 Int?
+  max_duration            Int?
+  reuse_supported         Boolean?
+  water_treatment_details String?
+  last_update_user        Int
+  last_update_dt          DateTime @db.Timestamp(6)
+  centres                 centres? @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model centre_operating_hours {
+  id               Int       @id @default(autoincrement())
+  centre_id        Int?
+  shift_name       String?   @db.VarChar(30)
+  start_time       DateTime? @db.Time(6)
+  end_time         DateTime? @db.Time(6)
+  is_active        Boolean?  @default(true)
+  last_update_user Int
+  last_update_dt   DateTime  @db.Timestamp(6)
+  centres          centres?  @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model centre_services {
+  service_id       Int               @id @default(autoincrement())
+  centre_id        Int?
+  service_name     String?           @db.VarChar(150)
+  category         String?           @db.VarChar(50)
+  description      String?
+  is_active        Boolean?          @default(true)
+  last_update_user Int
+  last_update_dt   DateTime          @db.Timestamp(6)
+  centres          centres?          @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+  service_pricing  service_pricing[]
+}
+
+model centres {
+  centre_id              Int                      @id @default(autoincrement())
+  name                   String                   @db.VarChar(255)
+  description            String?
+  address                String?
+  city                   String?                  @db.VarChar(100)
+  state                  String?                  @db.VarChar(100)
+  pincode                String?                  @db.VarChar(20)
+  latitude               Decimal?                 @db.Decimal(10, 7)
+  longitude              Decimal?                 @db.Decimal(10, 7)
+  contact_number         String?                  @db.VarChar(20)
+  alternate_contact      String?                  @db.VarChar(20)
+  email                  String?                  @db.VarChar(100)
+  ownership_type         String?                  @db.VarChar(30)
+  is_active              Boolean?                 @default(true)
+  last_update_user       Int
+  last_update_dt         DateTime                 @db.Timestamp(6)
+  medical_reg_no         String?                  @db.VarChar
+  centre_facilities      centre_facilities[]
+  centre_machines        centre_machines[]
+  centre_operating_hours centre_operating_hours[]
+  centre_services        centre_services[]
+  dialysis_chairs        dialysis_chairs[]
+  insurance_supported    insurance_supported[]
+  medical_requirements   medical_requirements[]
+}
+
+model dialysis_chairs {
+  chair_id              Int                     @id @default(autoincrement())
+  centre_id             Int?
+  chair_number          String?                 @db.VarChar(20)
+  is_isolation          Boolean?                @default(false)
+  is_icu                Boolean?                @default(false)
+  status                String?                 @default("Available") @db.VarChar(30)
+  last_update_user      Int
+  last_update_dt        DateTime                @db.Timestamp(6)
+  dialysis_appointments dialysis_appointments[]
+  centres               centres?                @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model insurance_supported {
+  insurance_id     Int      @id @default(autoincrement())
+  centre_id        Int?
+  insurance_name   String?  @db.VarChar(200)
+  tpa_name         String?  @db.VarChar(200)
+  accepted         Boolean? @default(true)
+  last_update_user Int
+  last_update_dt   DateTime @db.Timestamp(6)
+  centres          centres? @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model medical_requirements {
+  requirement_id            Int      @id @default(autoincrement())
+  centre_id                 Int?
+  requires_hepatitis_report Boolean? @default(true)
+  requires_recent_rft       Boolean? @default(true)
+  accepts_catheter_patients Boolean? @default(true)
+  max_allowed_bp            String?  @db.VarChar(20)
+  heparin_protocol          String?
+  covid_status_required     Boolean? @default(false)
+  last_update_user          Int
+  last_update_dt            DateTime @db.Timestamp(6)
+  centres                   centres? @relation(fields: [centre_id], references: [centre_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_dialysis_prescription {
+  prescription_id          Int       @id @default(autoincrement())
+  patient_id               Int?
+  frequency_per_week       Int?
+  session_duration_minutes Int?
+  bfr                      Int?
+  dfr                      Int?
+  heparin_dose             String?   @db.VarChar(100)
+  dialyzer_type            String?   @db.VarChar(200)
+  dialyzer_reuse           Boolean?
+  notes                    String?
+  last_update_user         Int
+  last_update_dt           DateTime  @db.Timestamp(6)
+  patients                 patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_emergency_contacts {
+  contact_id       Int       @id @default(autoincrement())
+  patient_id       Int?
+  name             String?   @db.VarChar(200)
+  relationship     String?   @db.VarChar(100)
+  mobile           String?   @db.VarChar(20)
+  alternate_mobile String?   @db.VarChar(20)
+  last_update_user Int
+  last_update_dt   DateTime  @db.Timestamp(6)
+  patients         patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_insurance {
+  insurance_id       Int       @id @default(autoincrement())
+  patient_id         Int?
+  insurance_provider String?   @db.VarChar(200)
+  policy_number      String?   @db.VarChar(200)
+  tpa_name           String?   @db.VarChar(200)
+  govt_scheme        String?   @db.VarChar(50)
+  document_url       String?
+  valid_till         DateTime? @db.Date
+  last_update_user   Int
+  last_update_dt     DateTime  @db.Timestamp(6)
+  patients           patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_login {
+  login_id         Int       @id @default(autoincrement())
+  patient_id       Int?
+  mobile           String?   @unique @db.VarChar(20)
+  email            String?   @db.VarChar(200)
+  password_hash    String
+  last_update_user Int
+  last_update_dt   DateTime  @db.Timestamp(6)
+  patients         patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_medical_info {
+  medical_id            Int       @id @default(autoincrement())
+  patient_id            Int?
+  primary_condition     String?   @db.VarChar(200)
+  comorbidities         String?
+  dialysis_type         String?   @db.VarChar(30)
+  access_type           String?   @db.VarChar(30)
+  dry_weight            Decimal?  @db.Decimal(5, 2)
+  last_dialysis_date    DateTime? @db.Date
+  treating_nephrologist String?   @db.VarChar(200)
+  nephrologist_contact  String?   @db.VarChar(20)
+  comments              String?
+  last_update_user      Int
+  last_update_dt        DateTime  @db.Timestamp(6)
+  patients              patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patient_reports {
+  report_id        Int       @id @default(autoincrement())
+  patient_id       Int?
+  report_type      String?   @db.VarChar(50)
+  report_date      DateTime? @db.Date
+  file_url         String
+  last_update_user Int
+  last_update_dt   DateTime  @db.Timestamp(6)
+  patients         patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model patients {
+  patient_id                    Int                             @id @default(autoincrement())
+  full_name                     String                          @db.VarChar(200)
+  date_of_birth                 DateTime?                       @db.Date
+  gender                        String?                         @db.VarChar(10)
+  mobile                        String                          @db.VarChar(20)
+  alternate_mobile              String?                         @db.VarChar(20)
+  email                         String?                         @db.VarChar(200)
+  address                       String?
+  city                          String?                         @db.VarChar(100)
+  state                         String?                         @db.VarChar(100)
+  pincode                       String?                         @db.VarChar(20)
+  last_update_user              Int
+  last_update_dt                DateTime                        @db.Timestamp(6)
+  dialysis_appointments         dialysis_appointments[]
+  patient_dialysis_prescription patient_dialysis_prescription[]
+  patient_emergency_contacts    patient_emergency_contacts[]
+  patient_insurance             patient_insurance[]
+  patient_login                 patient_login[]
+  patient_medical_info          patient_medical_info[]
+  patient_reports               patient_reports[]
+}
+
+model service_pricing {
+  pricing_id       Int              @id @default(autoincrement())
+  service_id       Int?
+  price            Decimal?         @db.Decimal(10, 2)
+  unit             String?          @default("per session") @db.VarChar(50)
+  last_update_user Int
+  last_update_dt   DateTime         @db.Timestamp(6)
+  centre_services  centre_services? @relation(fields: [service_id], references: [service_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model DfUser {
+  id              String      @id @default(uuid())
+  email           String      @unique
+  passwordHash    String
+  role            DfRole      @default(PATIENT)
+  createdAt       DateTime    @default(now())
+  patientProfile  DfPatient?
+  providerProfile DfProvider?
+
+  @@map("dialyflow_users")
+}
+
+model DfPatient {
+  id                String           @id @default(uuid())
+  userId            String           @unique
+  fullName          String
+  serologyStatus    DfSerologyStatus
+  dialysisFrequency String
+  appointments      DfAppointment[]
+  user              DfUser           @relation(fields: [userId], references: [id])
+
+  @@map("dialyflow_patients")
+}
+
+model DfProvider {
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  facilityName       String
+  licenseNumber      String
+  verificationStatus DfVerificationStatus @default(PENDING)
+  appointments       DfAppointment[]
+  user               DfUser               @relation(fields: [userId], references: [id])
+  resources          DfResource[]
+
+  @@map("dialyflow_providers")
+}
+
+model DfResource {
+  id              String            @id @default(uuid())
+  providerId      String
+  name            String
+  type            DfResourceType
+  isolationStatus DfIsolationStatus
+  appointments    DfAppointment[]
+  provider        DfProvider        @relation(fields: [providerId], references: [id])
+
+  @@map("dialyflow_resources")
+}
+
+model DfAppointment {
+  id         String     @id @default(uuid())
+  startTime  DateTime
+  endTime    DateTime
+  patientId  String
+  resourceId String
+  providerId String
+  status     String     @default("CONFIRMED")
+  createdAt  DateTime   @default(now())
+  patient    DfPatient  @relation(fields: [patientId], references: [id])
+  provider   DfProvider @relation(fields: [providerId], references: [id])
+  resource   DfResource @relation(fields: [resourceId], references: [id])
+
+  @@map("dialyflow_appointments")
+}
+
+model dialysis_appointments {
+  appointment_id   Int             @id @default(autoincrement())
+  patient_id       Int
+  chair_id         Int
+  appointment_date DateTime
+  slot_time        String
+  status           String
+  last_update_user Int             @default(1)
+  last_update_dt   DateTime        @default(now())
+  chair            dialysis_chairs @relation(fields: [chair_id], references: [chair_id])
+  patient          patients        @relation(fields: [patient_id], references: [patient_id])
+}
+
+enum DfRole {
+  SUPER_ADMIN
+  PROVIDER_ADMIN
+  MEDICAL_STAFF
+  PATIENT
+}
+
+enum DfSerologyStatus {
+  NEGATIVE
+  HCV_POS
+  HBV_POS
+  HIV_POS
+}
+
+enum DfIsolationStatus {
+  GENERAL
+  ISOLATION_B
+  COHORT_C
+}
+
+enum DfResourceType {
+  FRESENIUS_4008
+  BED_TRANSFUSION
+}
+
+enum DfVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum IsolationStatus {
+  GENERAL
+  ISOLATION_HBV
+  COHORT_HCV
+}
+
+enum ResourceOperationalStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+enum ResourceType {
+  FRESENIUS_4008
+  BED_TRANSFUSION
+}
+
+enum SerologyStatus {
+  NEGATIVE
+  HBsAg_POS
+  HCV_POS
+  HIV_POS
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  PROVIDER_ADMIN
+  MEDICAL_STAFF
+  PATIENT
+}
