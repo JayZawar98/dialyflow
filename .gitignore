@@ -1,17 +1,20 @@
 # Dependencies
-node_modules
+node_modules/
 .pnp
 .pnp.js
 
 # Testing
-coverage
+coverage/
 
 # Production
-build
-dist
+build/
+dist/
 
 # Misc
 .DS_Store
+*.pem
+
+# Environment variables
 .env
 .env.local
 .env.development.local
@@ -22,15 +25,36 @@ dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+logs/
+*.log
 
-# Editor
+# Editor directories and files
 .vscode/
 .idea/
+*.suo
+*.ntvs
+*.njsproj
+*.sln
+*.sw?
 
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
-# Brain/Memory
+# Project specific
+server/uploads/
 .gemini/
 
-# User Uploads
-server/uploads/
+# Prisma
+# Keep schema.prisma but ignore migrations if local-only/generated
+# (Usually we keep migrations in git, so not ignoring migrations folder here)
 
+# Misc backups
+*.bak
+*.old
+*.tmp
