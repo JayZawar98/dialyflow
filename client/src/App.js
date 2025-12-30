@@ -26,6 +26,7 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import RegisterCentre from "./pages/registration/RegisterCentre";
 import Success from "./pages/registration/Success";
+import VerifyCentre from "./pages/VerifyCentre";
 import Footer from "./components/Footer";
 
 export default function App() {
@@ -80,6 +81,7 @@ export default function App() {
         {/* New Centre Registration Flow */}
         <Route path="/register-centre" element={<RegisterCentre />} />
         <Route path="/success" element={<Success />} />
+        <Route path="/admin/verify/:centreId" element={<VerifyCentre />} />
       </Routes>
     </BrowserRouter>
   );

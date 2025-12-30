@@ -26,6 +26,7 @@ export default function BookDialysisSession() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     fetchCentres();
   }, []);
 
@@ -45,7 +46,8 @@ export default function BookDialysisSession() {
     return centres.filter((c) => {
       const searchMatch =
         c.name?.toLowerCase().includes(search.toLowerCase()) ||
-        c.city?.toLowerCase().includes(search.toLowerCase());
+        c.city?.toLowerCase().includes(search.toLowerCase()) ||
+        c.state?.toLowerCase().includes(search.toLowerCase());
 
       // Mocking filter matching based on backend facility tags if they were implemented
       const filterMatch = activeFilters.length === 0; // Simplified for now
@@ -98,7 +100,7 @@ export default function BookDialysisSession() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by city or centre name"
+                placeholder="Search by city, state or centre name"
                 className="w-full pl-10 pr-4 py-3 rounded-lg border focus:ring-2 focus:ring-teal-500"
               />
             </div>
@@ -146,7 +148,16 @@ export default function BookDialysisSession() {
                           View Details
                         </button>
                         <button
-                          onClick={() => navigate(`/book-dialysis/${c.centre_id}`)}
+                          onClick={() => {
+                            const token = localStorage.getItem("token");
+                            if (!token) {
+                              navigate("/patient-login", {
+                                state: { alertMessage: "Please login first to use Quick Book." },
+                              });
+                            } else {
+                              navigate(`/book-dialysis/${c.centre_id}`);
+                            }
+                          }}
                           className="flex-1 bg-teal-600 text-white rounded-lg py-3 font-medium transition active:scale-95 shadow-md shadow-teal-100"
                         >
                           Quick Book

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   EnvelopeIcon,
   PhoneIcon,
@@ -9,6 +9,10 @@ import Footer from "../components/Footer";
 
 export default function Contact() {
   const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -34,7 +38,7 @@ export default function Contact() {
 
         {/* Content */}
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10">
-          
+
           {/* LEFT: FORM */}
           <div className="bg-white rounded-2xl border p-8 shadow-sm">
             <h3 className="font-semibold text-lg mb-6">Send us a Message</h3>
@@ -79,7 +83,7 @@ export default function Contact() {
 
           {/* RIGHT: INFO CARDS */}
           <div className="space-y-6">
-            
+
             {/* Email */}
             <a
               href="mailto:support@dialyflow.com"

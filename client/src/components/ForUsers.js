@@ -8,10 +8,10 @@ export default function ForUsers() {
   return (
     <section className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10">
-        
+
         {/* ================= LEFT : FOR PATIENTS ================= */}
-        <div className="rounded-3xl border border-[#DCEEFF] bg-gradient-to-br from-[#F2FAFF] to-[#ECF9FF] p-10 flex flex-col">
-          
+        <div id="patients" className="rounded-3xl border border-[#DCEEFF] bg-gradient-to-br from-[#F2FAFF] to-[#ECF9FF] p-10 flex flex-col scroll-mt-24">
+
           {/* Icon */}
           <div className="w-14 h-14 bg-teal-500 rounded-2xl flex items-center justify-center mb-6">
             <UserGroupIcon className="w-8 h-8 text-white" />
@@ -47,8 +47,8 @@ export default function ForUsers() {
         </div>
 
         {/* ================= RIGHT : FOR CENTRES ================= */}
-        <div className="rounded-3xl border border-[#DFF5EA] bg-gradient-to-br from-[#F2FFF8] to-[#ECFFF5] p-10 flex flex-col">
-          
+        <div id="centres" className="rounded-3xl border border-[#DFF5EA] bg-gradient-to-br from-[#F2FFF8] to-[#ECFFF5] p-10 flex flex-col scroll-mt-24">
+
           {/* Icon */}
           <div className="w-14 h-14 bg-teal-500 rounded-2xl flex items-center justify-center mb-6">
             <BuildingOffice2Icon className="w-8 h-8 text-white" />

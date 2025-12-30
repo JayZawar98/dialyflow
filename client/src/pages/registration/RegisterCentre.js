@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import CentreRegistrationStepper from "../../components/CentreRegistrationStepper";
 
@@ -23,8 +22,6 @@ export default function RegisterCentre() {
 
   return (
     <>
-      <Navbar />
-
       <main className="bg-slate-50 min-h-screen pb-20">
         <div className="max-w-5xl mx-auto pt-10">
           <h1 className="text-3xl font-semibold text-center">

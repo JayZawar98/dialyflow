@@ -20,6 +20,9 @@ export default function CentreLogin() {
       const { token, user } = res.data; // token is at top level
       const { centreId, centreName, name: adminName } = user; // others are in user object
 
+      // Clear previous sessions to avoid Navbar conflicts
+      localStorage.clear();
+
       localStorage.setItem("token", token);
       localStorage.setItem("centreId", centreId);
       localStorage.setItem("centreName", centreName);
@@ -41,11 +44,11 @@ export default function CentreLogin() {
 
       <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
         <div className="flex justify-center mb-4">
-          <div className="bg-teal-600 p-4 rounded-xl text-2xl">🔒</div>
+          <div className="bg-teal-600 p-4 rounded-xl text-2xl">🏥</div>
         </div>
 
-        <h2 className="text-2xl font-bold text-center">Super Admin Login</h2>
-        <p className="text-center text-gray-500 mt-1">Centre Management Portal</p>
+        <h2 className="text-2xl font-bold text-center">Centre Partner Login</h2>
+        <p className="text-center text-gray-500 mt-1">Manage your dialysis facility</p>
 
         {error && <div className="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg text-center">{error}</div>}
 
@@ -56,7 +59,7 @@ export default function CentreLogin() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@dialyflow.com"
+            placeholder="centre@example.com"
             className="w-full mt-2 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
 
@@ -75,13 +78,19 @@ export default function CentreLogin() {
             disabled={loading}
             className="w-full mt-6 bg-teal-600 text-white py-3 rounded-lg font-semibold hover:bg-teal-700 flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
-            {loading ? "Logging in..." : "🔒 Login to Dashboard"}
+            {loading ? "Logging in..." : "Login to Centre Dashboard"}
           </button>
         </form>
 
-        <div className="mt-6 bg-gray-50 text-center text-sm text-gray-600 px-4 py-3 rounded-lg">
-          For centre registration and partnership inquiries, please contact our support team.
-        </div>
+        <p className="text-center text-sm mt-6">
+          New Centre?{" "}
+          <Link
+            to="/register-centre"
+            className="text-teal-600 font-medium hover:underline"
+          >
+            Register First
+          </Link>
+        </p>
       </div>
     </div>
   );

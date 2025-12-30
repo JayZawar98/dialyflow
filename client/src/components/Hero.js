@@ -35,12 +35,6 @@ export default function Hero({ onBookDialysis }) {
             </Link>
           </div>
 
-          <div className="mt-6 text-sm text-gray-600">
-            Patients:{" "}
-            <Link to="/patient-signup" className="text-teal-600">Signup</Link>{" "}
-            |{" "}
-            <Link to="/patient-login" className="text-teal-600">Login</Link>
-          </div>
         </div>
 
         <div>

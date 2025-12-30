@@ -1,10 +1,25 @@
 import logo from "../assets/logo.png";
+import { Link, useNavigate } from "react-router-dom";
 import {
   EnvelopeIcon,
   PhoneIcon,
 } from "@heroicons/react/24/outline";
 
+
+
 export default function Footer() {
+  const navigate = useNavigate();
+
+  const handlePrivateLink = (path) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/patient-login", {
+        state: { alertMessage: "Please login to access this feature." }
+      });
+    } else {
+      navigate(path);
+    }
+  };
   return (
     <footer className="bg-footerBg text-[#CBD5E1] pt-16">
       <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12">
@@ -30,33 +45,45 @@ export default function Footer() {
         {/* For Patients */}
         <div>
           <h4 className="text-white font-semibold mb-4">For Patients</h4>
-          <ul className="space-y-2 text-sm">
-            <li>Find Centres</li>
-            <li>Book Dialysis</li>
-            <li>Track History</li>
-            <li>Upload Reports</li>
+          <ul className="space-y-2 text-sm flex flex-col">
+            <Link to="/book-dialysis" className="hover:text-teal-400 transition-colors">Find Centres</Link>
+            <Link to="/book-dialysis" className="hover:text-teal-400 transition-colors">Book Dialysis</Link>
+
+            <button
+              onClick={() => handlePrivateLink('/dashboard')}
+              className="text-left hover:text-teal-400 transition-colors"
+            >
+              Track History
+            </button>
+
+            <button
+              onClick={() => handlePrivateLink('/onboarding/reports')}
+              className="text-left hover:text-teal-400 transition-colors"
+            >
+              Upload Reports
+            </button>
           </ul>
         </div>
 
         {/* For Centres */}
         <div>
           <h4 className="text-white font-semibold mb-4">For Centres</h4>
-          <ul className="space-y-2 text-sm">
-            <li>Register Centre</li>
-            <li>Dashboard</li>
-            <li>Manage Bookings</li>
-            <li>Pricing</li>
+          <ul className="space-y-2 text-sm flex flex-col">
+            <Link to="/register-centre" className="hover:text-teal-400 transition-colors">Register Centre</Link>
+            <Link to="/centre-dashboard" className="hover:text-teal-400 transition-colors">Dashboard</Link>
+            <Link to="/centre-dashboard" className="hover:text-teal-400 transition-colors">Manage Bookings</Link>
+            <Link to="/register-centre" className="hover:text-teal-400 transition-colors">Pricing</Link>
           </ul>
         </div>
 
         {/* Company */}
         <div>
           <h4 className="text-white font-semibold mb-4">Company</h4>
-          <ul className="space-y-2 text-sm">
-            <li>About Us</li>
-            <li>Privacy Policy</li>
-            <li>Terms of Service</li>
-            <li>Contact</li>
+          <ul className="space-y-2 text-sm flex flex-col">
+            <Link to="/" className="hover:text-teal-400 transition-colors">About Us</Link>
+            <Link to="/" className="hover:text-teal-400 transition-colors">Privacy Policy</Link>
+            <Link to="/" className="hover:text-teal-400 transition-colors">Terms of Service</Link>
+            <Link to="/contact" className="hover:text-teal-400 transition-colors">Contact</Link>
           </ul>
         </div>
       </div>

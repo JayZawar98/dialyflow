@@ -179,9 +179,16 @@ model patient_insurance {
   tpa_name           String?   @db.VarChar(200)
   govt_scheme        String?   @db.VarChar(50)
   document_url       String?
-  valid_till         DateTime? @db.Date
-  last_update_user   Int
-  last_update_dt     DateTime  @db.Timestamp(6)
+  lifestyle_factors  String?
+  dialysis_frequency String?   @db.VarChar(50)
+  session_duration   String?   @db.VarChar(50)
+  prescribed_bfr     Int?
+  prescribed_dfr     Int?
+  dialyzer_type      String?   @db.VarChar(100)
+  access_type        String?   @db.VarChar(100)
+  dry_weight         Float?
+  created_at         DateTime  @default(now()) @db.Timestamp(6)
+  updated_at         DateTime  @default(now()) @db.Timestamp(6)
   patients           patients? @relation(fields: [patient_id], references: [patient_id], onDelete: NoAction, onUpdate: NoAction)
 }
 

@@ -18,6 +18,8 @@ const RegisterSchema = z.object({
   password: z.string().min(6),
   fullName: z.string().min(2),
   mobile: z.string().min(10),
+  age: z.string().or(z.number()).optional(), // Accept string or number for age
+  gender: z.string().optional(),
   serologyStatus: z.enum(['NEGATIVE', 'HCV_POS', 'HBV_POS', 'HIV_POS']),
   dialysisFrequency: z.number().min(1).max(7)
 });
@@ -26,15 +28,34 @@ router.post('/register', async (req: Request, res: Response) => {
   try {
     const data = RegisterSchema.parse(req.body);
 
+    // Check for existing user by EMAIL or MOBILE
     const existingUser = await prisma.patient_login.findFirst({
-      where: { email: data.email }
+      where: {
+        OR: [
+          { email: data.email },
+          { mobile: data.mobile }
+        ]
+      }
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: 'User already exists' });
+      if (existingUser.email === data.email) {
+        return res.status(409).json({ error: 'Email already exists' });
+      }
+      return res.status(409).json({ error: 'Mobile number already registered' });
     }
 
     const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    // Calculate approx DOB from Age
+    let dateOfBirth: Date | null = null;
+    if (data.age) {
+      const ageNum = typeof data.age === 'string' ? parseInt(data.age) : data.age;
+      if (!isNaN(ageNum)) {
+        const currentYear = new Date().getFullYear();
+        dateOfBirth = new Date(`${currentYear - ageNum}-01-01`);
+      }
+    }
 
     const result = await prisma.$transaction(async (tx) => {
       const newPatient = await tx.patients.create({
@@ -42,6 +63,8 @@ router.post('/register', async (req: Request, res: Response) => {
           full_name: data.fullName,
           mobile: data.mobile,
           email: data.email,
+          gender: data.gender || null,
+          date_of_birth: dateOfBirth,
           last_update_user: 1,
           last_update_dt: new Date()
         }
@@ -61,6 +84,7 @@ router.post('/register', async (req: Request, res: Response) => {
       await tx.patient_medical_info.create({
         data: {
           patient_id: newPatient.patient_id,
+          primary_condition: "Chronic Kidney Disease", // Default
           comorbidities: `TAG:SEROLOGY_${data.serologyStatus}`,
           last_update_user: 1,
           last_update_dt: new Date()
@@ -82,8 +106,11 @@ router.post('/register', async (req: Request, res: Response) => {
     res.status(201).json({ message: 'Patient Registered Successfully', patientId: result.patient_id });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Registration failed', details: error });
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: 'Validation failed', details: error.errors });
+    }
+    console.error("Registration Error:", error);
+    res.status(500).json({ error: 'Registration failed. Internal Server Error.' });
   }
 });
 
@@ -150,7 +177,8 @@ router.post("/register-centre", async (req, res) => {
       name, centreName,
       registrationNumber, registrationNo,
       contactPerson, email, mobile, password, address,
-      facilities, machinesChairs, pricingInsurance
+      facilities, machinesChairs, pricingInsurance,
+      verificationDocs // New Field
     } = req.body;
 
     // Standardize fields (Handling both original and new flows)
@@ -253,7 +281,20 @@ router.post("/register-centre", async (req, res) => {
         }
       }
 
-      // F. Create Initial Chairs (Default set)
+      // F. Create Medical Requirements (Storing Verification Doc URL in heparin_protocol)
+      // This reuse avoids schema changes while allowing admin to view the doc
+      await tx.medical_requirements.create({
+        data: {
+          centre_id: newCentre.centre_id,
+          requires_hepatitis_report: true,
+          requires_recent_rft: true,
+          heparin_protocol: verificationDocs || null, // <--- SAVING DOC LINK HERE
+          last_update_user: 1,
+          last_update_dt: new Date()
+        }
+      });
+
+      // G. Create Initial Chairs (Default set)
       const chairCount = parseInt(machinesChairs?.totalChairs || "4");
       const generalChairs = Math.ceil(chairCount * 0.5); // 50% General
       const isoBChairs = Math.floor(chairCount * 0.25); // 25% ISO-B
@@ -318,7 +359,13 @@ router.post("/login-centre", async (req, res) => {
       const centre = await prisma.centres.findUnique({
         where: { centre_id: user.centre_id }
       });
-      if (centre) centreName = centre.name;
+
+      if (centre) {
+        if (!centre.is_active) {
+          return res.status(403).json({ message: "Account pending verification. Please wait for admin approval." });
+        }
+        centreName = centre.name;
+      }
     }
 
     const token = jwt.sign(

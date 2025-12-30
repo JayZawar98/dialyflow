@@ -23,6 +23,7 @@ export default function PricingInsurance({
         email: fullData.basicInfo?.email,
         mobile: fullData.basicInfo?.phone,
         password: "password123",
+        verificationDocs: fullData.basicInfo?.verificationDoc, // Pass the doc URL
         address: {
           address: fullData.basicInfo?.address,
           city: fullData.basicInfo?.city,

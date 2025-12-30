@@ -38,11 +38,11 @@ export default function LandingPage() {
         <HowItWorks />
       </section>
 
-      <section id="patients">
+      <section>
         <ForUsers />
       </section>
 
-      <section id="centres">
+      <section id="partners">
         <Partners />
       </section>
 
